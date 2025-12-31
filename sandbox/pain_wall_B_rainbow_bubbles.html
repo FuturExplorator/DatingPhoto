@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pain Wall - 方案B: 彩虹气泡 (四周汇聚版)</title>
+    <style>
+        :root {
+            --bg: #0a0118;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: #fff;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .center-card {
+            position: relative;
+            z-index: 10;
+            background: rgba(10, 1, 24, 0.85);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 24px 32px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .center-card h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #fff, #c4b5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .center-card p {
+            color: #a1a1aa;
+            font-size: 13px;
+            line-height: 1.4;
+            max-width: 220px;
+        }
+
+        .pain-point {
+            position: absolute;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            animation: fly-to-center var(--duration) ease-in-out forwards;
+        }
+
+        @keyframes fly-to-center {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) scale(0.9);
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            70% {
+                opacity: 0.9;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(var(--move-x), var(--move-y)) scale(0.85);
+            }
+        }
+
+        /* Color palette - 柔和渐变 */
+        .color-1 {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: #fff;
+        }
+
+        .color-2 {
+            background: linear-gradient(135deg, #ec4899, #db2777);
+            color: #fff;
+        }
+
+        .color-3 {
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            color: #fff;
+        }
+
+        .color-4 {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #000;
+        }
+
+        .color-5 {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+        }
+
+        .color-6 {
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="stage" id="stage">
+        <div class="center-card">
+            <h2>We Hear You</h2>
+            <p>Real struggles shared by users every day.</p>
+        </div>
+    </div>
+
+    <script>
+        const points = [
+            "I don't know which photo to use",
+            "My selfies look awkward",
+            "My photos don't feel natural",
+            "I can't get good lifestyle photos",
+            "I barely have any good photos",
+            "Group shots are confusing",
+            "My photos are blurry",
+            "My smile looks fake",
+            "Bad lighting ruins everything",
+            "The background is messy",
+            "I don't look approachable",
+            "My photos get no matches",
+            "I can't tell what's wrong",
+            "No one to help me take photos",
+            "Don't want to pay for photographer",
+            "Want to look real, not fake"
+        ];
+
+        const colors = ['color-1', 'color-2', 'color-3', 'color-4', 'color-5', 'color-6'];
+        const stage = document.getElementById('stage');
+        const stageW = stage.offsetWidth;
+        const stageH = stage.offsetHeight;
+        const centerX = stageW / 2;
+        const centerY = stageH / 2;
+        let idx = 0;
+
+        // 预定义的起始位置区域（四周）
+        function getStartPosition(zone) {
+            const margin = 80;
+            const positions = {
+                // 左侧
+                left: { x: margin, y: margin + Math.random() * (stageH - 2 * margin) },
+                // 右侧
+                right: { x: stageW - margin, y: margin + Math.random() * (stageH - 2 * margin) },
+                // 顶部
+                top: { x: margin + Math.random() * (stageW - 2 * margin), y: margin },
+                // 底部
+                bottom: { x: margin + Math.random() * (stageW - 2 * margin), y: stageH - margin }
+            };
+            return positions[zone];
+        }
+
+        const zones = ['left', 'right', 'top', 'bottom'];
+        let zoneIdx = 0;
+
+        function spawn() {
+            const el = document.createElement('div');
+            el.className = 'pain-point ' + colors[idx % colors.length];
+            el.textContent = points[idx % points.length];
+            idx++;
+
+            // 轮流从四个方向生成
+            const zone = zones[zoneIdx % zones.length];
+            zoneIdx++;
+            const pos = getStartPosition(zone);
+
+            // 计算移动向量（朝向中心，但不完全到达中心）
+            const targetX = centerX + (Math.random() - 0.5) * 100;
+            const targetY = centerY + (Math.random() - 0.5) * 80;
+            const moveX = (targetX - pos.x) * 0.6; // 只移动60%的距离
+            const moveY = (targetY - pos.y) * 0.6;
+
+            el.style.left = pos.x + 'px';
+            el.style.top = pos.y + 'px';
+            el.style.setProperty('--move-x', moveX + 'px');
+            el.style.setProperty('--move-y', moveY + 'px');
+            el.style.setProperty('--duration', (8 + Math.random() * 4) + 's'); // 8-12秒，更慢
+
+            stage.appendChild(el);
+            el.addEventListener('animationend', () => el.remove());
+        }
+
+        // 控制生成频率，确保不重叠
+        setInterval(() => {
+            if (stage.querySelectorAll('.pain-point').length < 12) {
+                spawn();
+            }
+        }, 1200); // 每1.2秒生成一个
+
+        // 初始生成几个
+        for (let i = 0; i < 6; i++) {
+            setTimeout(spawn, i * 600);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pain Wall - 方案C: 矩阵雨效果</title>
+    <style>
+        :root {
+            --bg: #0a0118;
+            --accent: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            background: var(--bg);
+            color: #fff;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .rain-column {
+            position: absolute;
+            top: -100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: fall var(--duration) linear infinite;
+            opacity: 0.9;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100%);
+            }
+
+            100% {
+                transform: translateY(calc(500px + 100%));
+            }
+        }
+
+        .pain-point {
+            padding: 10px 18px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(139, 92, 246, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            color: #c4b5fd;
+            font-size: 14px;
+            white-space: nowrap;
+            text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            0% {
+                box-shadow: 0 0 5px rgba(139, 92, 246, 0.3);
+            }
+
+            100% {
+                box-shadow: 0 0 20px rgba(139, 92, 246, 0.6);
+            }
+        }
+
+        .center-card {
+            position: relative;
+            z-index: 10;
+            background: rgba(10, 1, 24, 0.95);
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 40px 50px;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(139, 92, 246, 0.4), inset 0 0 30px rgba(139, 92, 246, 0.1);
+        }
+
+        .center-card h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #c4b5fd;
+            text-shadow: 0 0 20px rgba(139, 92, 246, 0.8);
+        }
+
+        .center-card p {
+            color: #a1a1aa;
+            font-size: 14px;
+            max-width: 360px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .center-card .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background: var(--accent);
+            margin-left: 4px;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="stage" id="stage">
+        <div class="center-card">
+            <h2>// DECODING USER PAIN<span class="cursor"></span></h2>
+            <p>We analyze what frustrates users most about their dating photos and build solutions.</p>
+        </div>
+    </div>
+
+    <script>
+        const points = [
+            "don't know which photo",
+            "selfies look awkward",
+            "photos don't feel natural",
+            "can't get lifestyle photos",
+            "barely have good photos",
+            "group shots confusing",
+            "photos are blurry",
+            "smile looks fake",
+            "bad lighting",
+            "background is messy",
+            "don't look approachable",
+            "photos get no matches",
+            "can't tell what's wrong",
+            "no one to help",
+            "don't want photographer",
+            "want to look real"
+        ];
+
+        const stage = document.getElementById('stage');
+        const numColumns = 8;
+
+        function createColumn(index) {
+            const col = document.createElement('div');
+            col.className = 'rain-column';
+            col.style.left = (5 + (index / numColumns) * 90) + '%';
+            col.style.setProperty('--duration', (8 + Math.random() * 6) + 's');
+            col.style.animationDelay = (Math.random() * -10) + 's';
+
+            // Add 3-5 pain points per column
+            const count = 3 + Math.floor(Math.random() * 3);
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                p.className = 'pain-point';
+                p.textContent = '> ' + points[Math.floor(Math.random() * points.length)];
+                col.appendChild(p);
+            }
+
+            stage.appendChild(col);
+        }
+
+        for (let i = 0; i < numColumns; i++) {
+            createColumn(i);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pain Wall - 方案A: 3D透视效果</title>
+    <style>
+        :root {
+            --bg: #0a0118;
+            --accent: #8b5cf6;
+            --accent-pink: #ec4899;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: #fff;
+            min-height: 100vh;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            overflow: hidden;
+        }
+
+        .center-card {
+            position: relative;
+            z-index: 10;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.15));
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 24px;
+            padding: 40px 50px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 80px rgba(139, 92, 246, 0.3);
+        }
+
+        .center-card h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff, #c4b5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .center-card p {
+            color: #a1a1aa;
+            font-size: 16px;
+            max-width: 360px;
+        }
+
+        .pain-point {
+            position: absolute;
+            padding: 12px 20px;
+            border-radius: 999px;
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            color: #e9d5ff;
+            font-size: 15px;
+            white-space: nowrap;
+            pointer-events: none;
+            animation: fly-3d var(--duration) ease-out forwards;
+            transform: translateZ(var(--start-z)) scale(var(--start-scale));
+            opacity: 0;
+        }
+
+        @keyframes fly-3d {
+            0% {
+                opacity: 0;
+                transform: translateZ(800px) scale(2.5);
+                filter: blur(8px);
+            }
+
+            20% {
+                opacity: 1;
+                filter: blur(2px);
+            }
+
+            80% {
+                opacity: 0.9;
+                filter: blur(0);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateZ(-200px) scale(0.4);
+                filter: blur(4px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="stage" id="stage">
+        <div class="center-card">
+            <h2>We Understand Your Struggles</h2>
+            <p>Every day, thousands share these exact frustrations about their dating photos.</p>
+        </div>
+    </div>
+
+    <script>
+        const points = [
+            "I don't know which photo to use as my main",
+            "My selfies look awkward",
+            "My photos don't feel natural",
+            "I can't get good lifestyle photos",
+            "I barely have any good photos",
+            "Group shots are confusing",
+            "My photos are blurry",
+            "My smile looks fake",
+            "Bad lighting ruins everything",
+            "The background is messy",
+            "I don't look approachable",
+            "My photos get no matches",
+            "I can't tell what's wrong",
+            "No one to help me take photos",
+            "I don't want to pay for a photographer",
+            "I want to look real, not fake"
+        ];
+
+        const stage = document.getElementById('stage');
+        let idx = 0;
+
+        function spawn() {
+            const el = document.createElement('div');
+            el.className = 'pain-point';
+            el.textContent = points[idx % points.length];
+            idx++;
+
+            // Random position around center
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 100 + Math.random() * 150;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+
+            el.style.left = `calc(50% + ${x}px)`;
+            el.style.top = `calc(50% + ${y}px)`;
+            el.style.setProperty('--duration', (5 + Math.random() * 3) + 's');
+
+            stage.appendChild(el);
+            el.addEventListener('animationend', () => el.remove());
+        }
+
+        setInterval(() => {
+            if (stage.querySelectorAll('.pain-point').length < 15) spawn();
+        }, 800);
+
+        for (let i = 0; i < 8; i++) setTimeout(spawn, i * 300);
+    </script>
+</body>
+
+</html>

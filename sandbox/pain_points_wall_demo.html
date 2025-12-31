@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dating Photos - Pain Points Wall Demo</title>
+    <style>
+      :root {
+        --bg-1: #0b0b12;
+        --bg-2: #15132b;
+        --accent: #7c5cff;
+        --accent-2: #ff8db6;
+        --card: rgba(22, 19, 39, 0.75);
+        --text: #f2f2f7;
+        --muted: #b2b1c4;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Space Grotesk", "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(1200px 800px at 15% 10%, rgba(124, 92, 255, 0.18), transparent 60%),
+          radial-gradient(900px 700px at 90% 85%, rgba(255, 141, 182, 0.16), transparent 55%),
+          linear-gradient(180deg, var(--bg-1), var(--bg-2));
+        min-height: 100vh;
+        display: flex;
+        align-items: stretch;
+      }
+
+      .stage {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        overflow: hidden;
+        padding: 40px;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .title {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        font-size: 14px;
+        max-width: 560px;
+      }
+
+      .center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--card);
+        border: 1px solid rgba(124, 92, 255, 0.2);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        padding: 26px 28px;
+        border-radius: 18px;
+        text-align: center;
+        z-index: 3;
+        width: min(460px, 90%);
+      }
+
+      .center h1 {
+        font-size: 26px;
+        margin: 0 0 8px 0;
+      }
+
+      .center p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .center .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 14px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(124, 92, 255, 0.18);
+        color: #e6ddff;
+        font-size: 12px;
+      }
+
+      .pain-point {
+        position: absolute;
+        left: var(--start-x);
+        top: var(--start-y);
+        transform: translate(-50%, -50%) scale(0.98);
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(18, 17, 30, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #f2f0ff;
+        font-size: 13px;
+        white-space: nowrap;
+        opacity: 0;
+        animation: fly-in var(--duration) linear forwards;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      @keyframes fly-in {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.98);
+        }
+        12% {
+          opacity: 1;
+        }
+        100% {
+          left: var(--end-x);
+          top: var(--end-y);
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.9);
+        }
+      }
+
+      .edge-label {
+        position: absolute;
+        font-size: 12px;
+        color: rgba(242, 242, 247, 0.5);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      .edge-top {
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .edge-bottom {
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .edge-left {
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%) rotate(-90deg);
+      }
+
+      .edge-right {
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%) rotate(90deg);
+      }
+
+      @media (max-width: 768px) {
+        .title {
+          font-size: 22px;
+        }
+
+        .center h1 {
+          font-size: 22px;
+        }
+
+        .center p {
+          font-size: 13px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pain-point {
+          animation: none;
+          opacity: 0.9;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage" id="stage">
+      <div class="header">
+        <div>
+          <div class="title">Dating Photos - Pain Points Wall</div>
+          <div class="subtitle">
+            Demo view for the scrolling pain points wall. Each line represents a common problem
+            users mention when asking for dating photo feedback.
+          </div>
+        </div>
+      </div>
+
+      <div class="center" id="center">
+        <h1>We hear these pains every day</h1>
+        <p>
+          The wall pulls pain points from all sides toward the center to show how many
+          people share the same dating photo problems.
+        </p>
+        <div class="badge">Dynamic pain points -> product solution</div>
+      </div>
+
+      <div class="edge-label edge-top">From the top</div>
+      <div class="edge-label edge-bottom">From the bottom</div>
+      <div class="edge-label edge-left">From the left</div>
+      <div class="edge-label edge-right">From the right</div>
+    </div>
+
+    <script>
+      const points = [
+        "I do not know which photo should be my main photo.",
+        "My selfies look awkward.",
+        "My photos do not feel natural.",
+        "The photos my friends take are never good.",
+        "I do not know how to pose.",
+        "I cannot get lifestyle photos.",
+        "My photos look too professional.",
+        "My photos look over-edited.",
+        "I am worried people can tell it is AI.",
+        "I barely have any good photos.",
+        "In group shots, it is hard to tell who I am.",
+        "My photos are blurry or low quality.",
+        "I look unconfident in photos.",
+        "My smile looks fake or stiff.",
+        "My photos are outdated.",
+        "Bad lighting makes my face look dark.",
+        "The background is messy or distracting.",
+        "People say I do not look approachable.",
+        "I do not know what kind of photos get better results.",
+        "My photos get no likes or matches.",
+        "I cannot tell what is wrong with my photos.",
+        "I do not have anyone to help me take photos.",
+        "I do not want to pay for a photographer.",
+        "I do not want my photos to look fake.",
+        "I do not know what good looking really means here.",
+        "I am afraid I will look try-hard or cringe.",
+        "I want to look real, not overly retouched.",
+        "I do not know how to show personality.",
+        "My photos feel flat and boring.",
+        "I do not know how to order my photos."
+      ];
+
+      const stage = document.getElementById("stage");
+      const center = document.getElementById("center");
+      const sides = ["top", "right", "bottom", "left"];
+      let index = 0;
+
+      function rand(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function spawnPoint() {
+        const stageRect = stage.getBoundingClientRect();
+        const centerRect = center.getBoundingClientRect();
+
+        const endX = centerRect.left - stageRect.left + centerRect.width / 2 + rand(-120, 120);
+        const endY = centerRect.top - stageRect.top + centerRect.height / 2 + rand(-90, 90);
+
+        const side = sides[rand(0, sides.length - 1)];
+        const margin = 40;
+        let startX = 0;
+        let startY = 0;
+
+        if (side === "top") {
+          startX = rand(margin, stageRect.width - margin);
+          startY = -20;
+        } else if (side === "bottom") {
+          startX = rand(margin, stageRect.width - margin);
+          startY = stageRect.height + 20;
+        } else if (side === "left") {
+          startX = -20;
+          startY = rand(margin, stageRect.height - margin);
+        } else {
+          startX = stageRect.width + 20;
+          startY = rand(margin, stageRect.height - margin);
+        }
+
+        const el = document.createElement("div");
+        el.className = "pain-point";
+        el.textContent = points[index % points.length];
+        index += 1;
+
+        el.style.setProperty("--start-x", startX + "px");
+        el.style.setProperty("--start-y", startY + "px");
+        el.style.setProperty("--end-x", endX + "px");
+        el.style.setProperty("--end-y", endY + "px");
+        el.style.setProperty("--duration", rand(6, 9) + "s");
+        el.style.left = startX + "px";
+        el.style.top = startY + "px";
+
+        stage.appendChild(el);
+        el.addEventListener("animationend", () => el.remove());
+      }
+
+      function tick() {
+        const active = stage.querySelectorAll(".pain-point").length;
+        if (active < 28) {
+          spawnPoint();
+        }
+      }
+
+      setInterval(tick, 650);
+      for (let i = 0; i < 12; i += 1) {
+        setTimeout(spawnPoint, i * 280);
+      }
+
+      window.addEventListener("resize", () => {
+        const nodes = stage.querySelectorAll(".pain-point");
+        nodes.forEach((node) => node.remove());
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pain Wall - 方案D: 脉冲涟漪效果</title>
+    <style>
+        :root {
+            --bg: #0a0118;
+            --accent: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: #fff;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Ripple rings */
+        .ripple {
+            position: absolute;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 50%;
+            animation: ripple-expand 4s linear infinite;
+        }
+
+        @keyframes ripple-expand {
+            0% {
+                width: 100px;
+                height: 100px;
+                opacity: 0.8;
+            }
+
+            100% {
+                width: 800px;
+                height: 800px;
+                opacity: 0;
+            }
+        }
+
+        .center-card {
+            position: relative;
+            z-index: 10;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.2), rgba(10, 1, 24, 0.95));
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 50%;
+            width: 280px;
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 0 80px rgba(139, 92, 246, 0.4);
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 60px rgba(139, 92, 246, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 100px rgba(139, 92, 246, 0.6);
+            }
+        }
+
+        .center-card h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding: 0 20px;
+        }
+
+        .center-card p {
+            color: #a1a1aa;
+            font-size: 13px;
+            max-width: 200px;
+        }
+
+        .pain-point {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            padding: 12px 20px;
+            border-radius: 999px;
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #e9d5ff;
+            font-size: 15px;
+            white-space: nowrap;
+            pointer-events: none;
+            animation: expand-out var(--duration) ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes expand-out {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            60% {
+                opacity: 0.8;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="stage" id="stage">
+        <!-- Ripple rings -->
+        <div class="ripple" style="animation-delay: 0s;"></div>
+        <div class="ripple" style="animation-delay: 1s;"></div>
+        <div class="ripple" style="animation-delay: 2s;"></div>
+        <div class="ripple" style="animation-delay: 3s;"></div>
+
+        <div class="center-card">
+            <h2>💡 We See the Pain</h2>
+            <p>Watch struggles ripple outward — each one a real user problem we solve.</p>
+        </div>
+    </div>
+
+    <script>
+        const points = [
+            "I don't know which photo to use",
+            "My selfies look awkward",
+            "My photos don't feel natural",
+            "I can't get good lifestyle photos",
+            "I barely have any good photos",
+            "Group shots are confusing",
+            "My photos are blurry",
+            "My smile looks fake",
+            "Bad lighting ruins everything",
+            "The background is messy",
+            "I don't look approachable",
+            "My photos get no matches",
+            "I can't tell what's wrong",
+            "No one to help me take photos",
+            "Don't want to pay for photographer",
+            "Want to look real, not fake"
+        ];
+
+        const stage = document.getElementById('stage');
+        let idx = 0;
+
+        function spawn() {
+            const el = document.createElement('div');
+            el.className = 'pain-point';
+            el.textContent = points[idx % points.length];
+            idx++;
+
+            // Random angle for outward direction
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 200 + Math.random() * 150;
+            const tx = Math.cos(angle) * distance;
+            const ty = Math.sin(angle) * distance;
+
+            el.style.setProperty('--tx', tx + 'px');
+            el.style.setProperty('--ty', ty + 'px');
+            el.style.setProperty('--duration', (5 + Math.random() * 3) + 's');
+
+            stage.appendChild(el);
+            el.addEventListener('animationend', () => el.remove());
+        }
+
+        setInterval(() => {
+            if (stage.querySelectorAll('.pain-point').length < 10) spawn();
+        }, 1000);
+
+        for (let i = 0; i < 5; i++) setTimeout(spawn, i * 400);
+    </script>
+</body>
+
+</html>
